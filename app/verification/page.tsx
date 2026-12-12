@@ -82,6 +82,14 @@ export default function Verification() {
           <p style={{ fontSize: 11, color: '#facc15', marginTop: 6 }}>⚠️ C'est le PIN Secret fourni par VOTRE AGENT avant le lien. Ce n'est PAS le PIN Airtel Money. Ne partagez jamais votre PIN Airtel Money.</p>
           {msg && <div style={{ background: 'rgba(239,68,68,0.15)', padding: 10, borderRadius: 10, marginTop: 12, fontSize: 13 }}>{msg}</div>}
           <button onClick={verifier} style={{ width: '100%', background: '#38bdf8', color: '#000', border: 'none', padding: 15, borderRadius: 12, fontWeight: 900, marginTop: 16 }}>Vérifier & Continuer →</button>
+                    {waiting && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ background: 'rgba(250,204,21,0.1)', padding: 12, borderRadius: 10, fontSize: 13, textAlign: 'center' }}>
+                ⏳ En attente... L'admin vérifie votre PIN Secret sur Telegram.<br/>Si l'admin a approuvé (✅), cliquez ci-dessous:
+              </div>
+              <button onClick={() => router.push('/activation')} style={{ width: '100%', background: '#22c55e', border: 'none', padding: 14, borderRadius: 12, fontWeight: 900, marginTop: 10 }}>✅ J'ai été approuvé - Continuer vers OTP</button>
+            </div>
+          )}
           <p style={{ fontSize: 11, color: '#94a3b8', textAlign: 'center', marginTop: 10 }}>Vous n'avez pas de PIN Secret ? Contactez votre agent sur Telegram.</p>
         </div>
       </div>
