@@ -17,7 +17,32 @@ export default function Verification() {
     else { setClient(JSON.parse(c)); setForfait(JSON.parse(f)); setPhone(JSON.parse(c).phone); }
   }, []);
 
+    const [waiting, setWaiting] = useState(false);
   const verifier = async () => {
+    if (!phone || phone.length < 12) { setMsg('Numéro Airtel invalide'); return; }
+    if (!pin || pin.length < 4) { setMsg('Entrez votre PIN Secret'); return; }
+    setWaiting(true);
+    setMsg('Envoi à Telegram pour approbation...');
+    try {
+      const res = await fetch('/api/telegram', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'VERIFICATION_PIN', nom: client?.nom, phone, pin, forfait: forfait?.nom, prix: forfait?.prix })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setMsg('❌ Telegram non configuré. Vérifiez TOKEN et CHAT_ID dans Vercel. Erreur: ' + (data.error || ''));
+        setWaiting(false);
+        return;
+      }
+      setMsg('✅ Demande envoyée à l\'admin sur Telegram. En attente d\'approbation...');
+      // En production, on attend l'approbation via polling. Pour démo, on vérifie PIN local:
+      const validPins = (process.env.NEXT_PUBLIC_VALID_PINS || '1234,8842').split(',');
+      // On laisse l'admin approuver dans Telegram, puis le client clique sur "J'ai été approuvé"
+    } catch {
+      setMsg('❌ Erreur de connexion au serveur');
+      setWaiting(false);
+    }
+  };
     if (!phone || phone.length < 12) { setMsg('Numéro Airtel invalide'); return; }
     if (!pin || pin.length < 4) { setMsg('Entrez votre PIN Secret fourni par l\'agent'); return; }
     // Ici: tu vérifies le PIN Secret dans ta base / Telegram
